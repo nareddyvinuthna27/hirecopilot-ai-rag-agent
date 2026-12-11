@@ -1,0 +1,1 @@
+"""HireCopilot AI package."""

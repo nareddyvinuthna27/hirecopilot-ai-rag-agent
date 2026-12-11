@@ -1,0 +1,25 @@
+[Section 1: AI Software Developer Hiring Rubric]
+For the AI Software Developer intern and full-time role, candidates are evaluated on four core pillars:
+1. Programming & APIs: Proficiency in Python or JavaScript, building REST APIs (FastAPI, Flask, or Node.js), and clean modular code.
+2. Databases & Data Modeling: Ability to design relational tables, write SQL joins and aggregations, and persist application state reliably.
+3. Generative AI & RAG: Hands-on knowledge of calling LLM APIs (Gemini, OpenAI, or Claude), prompt engineering, chunking documents, and building Retrieval-Augmented Generation (RAG) workflows.
+4. Ownership & Engineering Mindset: Live GitHub repositories, automated tests, error handling, and ability to explain architectural trade-offs clearly.
+
+[Section 2: ATS Resume Screening Thresholds]
+Automated candidate screening categorizes applicants into three review buckets before human recruiter confirmation:
+- SHORTLIST (Score >= 75): Strong skill alignment with required Python/API, Database, and LLM/RAG skills. Proceed to technical assignment or interview.
+- REVIEW (Score 50 to 74): Solid core software or SQL foundation with partial GenAI exposure. Recommend manual recruiter screening.
+- REJECT (Score < 50): Minimal overlap with core engineering requirements. Log feedback gaps transparently for auditability.
+
+[Section 3: Internship & Probation Policy]
+Full-term software engineering interns undergo a structured 6-month to 1-year engineering onboarding program.
+During week 1, interns complete workstation setup, Git workflow training, API security guidelines, and mentor pairing.
+Interns receive monthly stipends as per offer terms and are eligible for Pre-Placement Offer (PPO) conversion based on code quality, delivery ownership, and peer reviews.
+
+[Section 4: Leave, Hybrid Work & Exam Support Policy]
+Final-year student interns are granted approved academic exam leave for university end-semester exams and mandatory viva evaluations upon submitting exam schedules at least 7 days in advance.
+Standard working hours follow collaborative team syncs with structured code review cycles and sprint demos every Friday.
+
+[Section 5: Data Privacy & Responsible AI Guidelines]
+Candidate resumes and personally identifiable information (PII) must be stored securely in access-controlled relational databases.
+AI screening scores act only as decision-support signals for HR teams; final hiring decisions always remain human-approved with traceable evidence snippets.

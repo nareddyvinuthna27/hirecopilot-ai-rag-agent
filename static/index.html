@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireCopilot AI — RAG HR Screener &amp; Workflow Agent</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.65rem; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { font-size: 1.12rem; margin-bottom: 12px; color: #e2e8f0; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea {
+      width: 100%; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.92rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button {
+      background: var(--accent); color: #0f172a; font-weight: 700;
+      border: none; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-size: 0.9rem;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .SHORTLIST { background: rgba(34,197,94,0.18); color: var(--green); border: 1px solid var(--green); }
+    .REVIEW { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid var(--amber); }
+    .REJECT { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid var(--red); }
+    .pill { display: inline-block; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.8rem; margin: 2px 4px 2px 0; }
+    .list-item { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin-top: 8px; font-size: 0.86rem; }
+    .meta { color: var(--muted); font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>HireCopilot AI — HR Screening Agent &amp; RAG Copilot</h1>
+        <div class="sub">Python + FastAPI + SQLite + TF-IDF RAG + Gemini LLM (Offline Fallback Supported)</div>
+      </div>
+      <div class="sub"><a href="/docs" style="color:var(--accent)">OpenAPI /docs</a></div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. Autonomous HR Screening Agent (4-Step Workflow)</h2>
+          <label for="candidateName">Candidate Name</label>
+          <input id="candidateName" value="Nareddy Vinuthna" />
+          <label for="roleTitle">Target Role</label>
+          <input id="roleTitle" value="AI Software Developer" />
+          <label for="jdText">Job Description</label>
+          <textarea id="jdText">Looking for an AI Software Developer skilled in Python, FastAPI, REST APIs, SQL, LLMs (Gemini), RAG, AI Agents, and Git.</textarea>
+          <label for="resumeText">Candidate Resume Text</label>
+          <textarea id="resumeText">B.Tech CSE graduate skilled in Python, FastAPI, SQL (HackerRank Intermediate), MySQL, HTML, CSS, JavaScript, Git, Gemini LLM APIs, TF-IDF RAG pipelines, and AI Agent workflows.</textarea>
+          <div class="btn-row">
+            <button id="screenBtn" onclick="runScreen()">Run AI Screening Agent</button>
+            <button class="secondary" onclick="loadPartialSample()">Test Partial Match Sample</button>
+          </div>
+          <div id="screenOutput" style="margin-top:14px;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>2. HR Policy &amp; Rubric RAG Copilot</h2>
+          <label for="ragQuestion">Ask about Hiring Rubric, Leave, PPO, or AI Privacy</label>
+          <input id="ragQuestion" value="What is the exam leave policy for student interns?" />
+          <div class="btn-row">
+            <button id="ragBtn" onclick="askRag()">Query RAG Knowledge Base</button>
+          </div>
+          <div id="ragOutput" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>3. Recent Screened Candidates (SQLite DB)</h2>
+          <div id="historyBox" class="meta">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function loadPartialSample() {
+      document.getElementById("candidateName").value = "Aarav Sharma";
+      document.getElementById("resumeText").value =
+        "Fresher comfortable with Python, SQL, MySQL, and Git. Built data dashboards and basic scripts.";
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    async function runScreen() {
+      const btn = document.getElementById("screenBtn");
+      const out = document.getElementById("screenOutput");
+      btn.disabled = true;
+      out.textContent = "Running 4-step AI screening agent...";
+      try {
+        const res = await fetch("/api/screen", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            candidate_name: document.getElementById("candidateName").value,
+            role_title: document.getElementById("roleTitle").value,
+            job_description: document.getElementById("jdText").value,
+            resume_text: document.getElementById("resumeText").value,
+          }),
+        });
+        const data = await res.json();
+        out.innerHTML = "";
+        const top = el("div", "");
+        const badge = el("span", "badge " + data.decision, data.decision + " • " + data.match_score + "/100");
+        top.appendChild(badge);
+        top.appendChild(el("span", "meta", "  Mode: " + data.llm_mode + " | Saved ID #" + data.id));
+        out.appendChild(top);
+        out.appendChild(el("p", "", data.summary)).style.marginTop = "8px";
+
+        const traceBox = el("div", "list-item");
+        traceBox.appendChild(el("strong", "", "Agent Workflow Trace:"));
+        data.workflow_trace.forEach((step) => traceBox.appendChild(el("div", "meta", step)));
+        out.appendChild(traceBox);
+
+        const qBox = el("div", "list-item");
+        qBox.appendChild(el("strong", "", "Generated Interview Questions:"));
+        data.interview_questions.forEach((q, i) => qBox.appendChild(el("div", "", (i + 1) + ". " + q)));
+        out.appendChild(qBox);
+
+        await loadHistory();
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function askRag() {
+      const btn = document.getElementById("ragBtn");
+      const out = document.getElementById("ragOutput");
+      btn.disabled = true;
+      out.textContent = "Retrieving chunks & generating answer...";
+      try {
+        const res = await fetch("/api/ask-rag", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: document.getElementById("ragQuestion").value }),
+        });
+        const data = await res.json();
+        out.innerHTML = "";
+        out.appendChild(el("div", "meta", "LLM Mode: " + data.llm_mode));
+        out.appendChild(el("p", "", data.answer)).style.marginTop = "6px";
+        data.citations.forEach((c) => {
+          const item = el("div", "list-item");
+          item.appendChild(el("strong", "", c.title + " (cosine=" + c.similarity + ")"));
+          item.appendChild(el("div", "meta", c.snippet));
+          out.appendChild(item);
+        });
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadHistory() {
+      const box = document.getElementById("historyBox");
+      const res = await fetch("/api/candidates?limit=6");
+      const data = await res.json();
+      if (!data.candidates.length) {
+        box.textContent = "No candidates screened yet. Run Step 1 to persist records in SQLite.";
+        return;
+      }
+      box.innerHTML = "";
+      const tbl = document.createElement("table");
+      tbl.innerHTML = "<thead><tr><th>Candidate</th><th>Score</th><th>Decision</th></tr></thead>";
+      const tbody = document.createElement("tbody");
+      data.candidates.forEach((c) => {
+        const tr = document.createElement("tr");
+        tr.appendChild(el("td", "", c.candidate_name));
+        tr.appendChild(el("td", "", c.match_score + "/100"));
+        const td3 = document.createElement("td");
+        td3.appendChild(el("span", "badge " + c.decision, c.decision));
+        tr.appendChild(td3);
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      box.appendChild(tbl);
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>
